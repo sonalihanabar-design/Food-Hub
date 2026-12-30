@@ -1,0 +1,29 @@
+{% extends "index.html" %}
+{% block title %}Customers{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>Customers <span class="badge bg-secondary">{{ total }}</span></h2>
+  <a class="btn btn-brand" href="{{ url_for('customer_form') }}">+ Add Customer</a>
+</div>
+<form class="card p-3 mb-3"><div class="row g-2">
+  <div class="col-md-6"><input class="form-control" name="q" value="{{ request.args.q }}" placeholder="Name, phone, email or address..."></div>
+  <div class="col-md-4"><select class="form-select" name="activity"><option value="">All customers</option>
+    <option value="ordered" {{ 'selected' if request.args.activity == 'ordered' }}>With orders</option>
+    <option value="new" {{ 'selected' if request.args.activity == 'new' }}>No orders yet</option></select></div>
+  <div class="col-md-2 d-flex gap-2"><button class="btn btn-brand flex-fill">Filter</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('customers') }}">Reset</a></div>
+</div></form>
+<div class="card p-3"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+  <thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Orders</th><th class="text-end">Actions</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr><td>{{ r.name }}</td><td>{{ r.phone }}</td><td>{{ r.email }}</td><td>{{ r.order_count }}</td>
+      <td class="text-end text-nowrap">
+        <button class="btn btn-sm btn-outline-primary" title="View" data-view='{{ {"Name": r.name, "Phone": r.phone, "Email": r.email, "Address": r.address, "Orders": r.order_count|string}|tojson }}'><i class="bi bi-eye"></i></button>
+        <a class="btn btn-sm btn-outline-warning" title="Edit" href="{{ url_for('customer_form', record_id=r.id) }}"><i class="bi bi-pencil"></i></a>
+        <button class="btn btn-sm btn-outline-danger" title="Delete" data-delete="{{ url_for('customer_delete', record_id=r.id) }}" data-name="{{ r.name }}"><i class="bi bi-trash"></i></button>
+      </td></tr>
+  {% else %}<tr><td colspan="5" class="text-center">No customers found.</td></tr>{% endfor %}
+  </tbody>
+</table></div></div>
+{% endblock %}

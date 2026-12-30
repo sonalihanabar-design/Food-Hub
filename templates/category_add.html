@@ -1,0 +1,16 @@
+{% extends "index.html" %}
+{% block title %}{{ 'Edit' if record_id else 'Add' }} Category{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-6">
+<form method="post" class="card p-4">
+  <h3>{{ 'Edit' if record_id else 'Add' }} Category</h3>
+  <input type="hidden" name="csrf" value="{{ session.csrf }}">
+  <label class="form-label">Name</label>
+  <input class="form-control mb-3" name="name" value="{{ record.get('name','') }}" maxlength="60" required>
+  <label class="form-label">Description</label>
+  <textarea class="form-control mb-3" name="description" maxlength="300">{{ record.get('description','') }}</textarea>
+  <div class="d-flex gap-2"><button class="btn btn-brand">Save</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('categories') }}">Cancel</a></div>
+</form>
+</div></div>
+{% endblock %}

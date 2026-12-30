@@ -1,0 +1,64 @@
+{% extends "index.html" %}
+{% block title %}{{ 'Edit' if record_id else 'New' }} Order{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+<form method="post" class="card p-4">
+  <h3>{{ 'Edit Order #' ~ record_id if record_id else 'New Order' }}</h3>
+  <input type="hidden" name="csrf" value="{{ session.csrf }}">
+  <div class="row g-3 mb-3">
+    <div class="col-md-7"><label class="form-label">Customer</label>
+      <select class="form-select" name="customer_id" required><option value="">Choose...</option>
+        {% for c in customers %}<option value="{{ c.id }}" {{ 'selected' if order.get('customer_id')|string == c.id|string }}>{{ c.name }} ({{ c.phone }})</option>{% endfor %}
+      </select></div>
+    <div class="col-md-5"><label class="form-label">Status</label>
+      <select class="form-select" name="status">
+        {% for s in STATUSES %}<option {{ 'selected' if order.get('status') == s }}>{{ s }}</option>{% endfor %}
+      </select></div>
+  </div>
+  <label class="form-label">Items</label>
+  <div id="lines"></div>
+  <button type="button" class="btn btn-outline-secondary btn-sm align-self-start mb-3" id="addLine">+ Add item</button>
+  <h4 class="text-end">Total: ₹<span id="total">0.00</span></h4>
+  <div class="d-flex gap-2"><button class="btn btn-brand">Save Order</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('orders') }}">Cancel</a></div>
+</form>
+</div></div>
+{% endblock %}
+{% block scripts %}
+<script>
+const foods = {{ choices|tojson }};
+const saved = {{ lines|tojson }};
+const box = document.getElementById('lines');
+
+function total() {
+  let sum = 0;
+  box.querySelectorAll('.line').forEach(row => {
+    const food = foods.find(f => f.id == row.querySelector('select').value);
+    if (food) sum += food.price * Number(row.querySelector('input').value);
+  });
+  document.getElementById('total').textContent = sum.toFixed(2);
+}
+
+function addLine(item = {}) {
+  const row = document.createElement('div');
+  row.className = 'line row g-2 mb-2';
+  row.innerHTML = `<div class="col-7"><select class="form-select" name="food_id" required></select></div>
+    <div class="col-3"><input class="form-control" type="number" name="quantity" min="1" max="50" required aria-label="Quantity"></div>
+    <div class="col-2"><button type="button" class="btn btn-outline-danger w-100" aria-label="Remove">&times;</button></div>`;
+  const select = row.querySelector('select');
+  select.add(new Option('Choose food...', ''));
+  foods.forEach(f => select.add(new Option(`${f.name} - ₹${f.price}`, f.id)));
+  select.value = item.food_id || '';
+  row.querySelector('input').value = item.quantity || 1;
+  row.addEventListener('input', total);
+  row.querySelector('button').onclick = () => {
+    if (box.children.length > 1) { row.remove(); total(); }
+  };
+  box.append(row);
+  total();
+}
+
+document.getElementById('addLine').onclick = () => addLine();
+saved.length ? saved.forEach(addLine) : addLine();
+</script>
+{% endblock %}

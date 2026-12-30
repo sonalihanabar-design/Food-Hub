@@ -1,0 +1,29 @@
+{% extends "index.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<div class="card p-4 mb-4">
+  <h2 class="mb-1">Hello, {{ session.user }} 👋</h2>
+  <p class="mb-0 text-muted">{{ pending }} order(s) are waiting or being prepared.</p>
+</div>
+<div class="row g-3 mb-4">
+  {% for ep, label, icon in [('order_form','New Order','cart-plus'), ('customer_form','New Customer','person-plus'),
+       ('foods','Browse Menu','cup-hot'), ('dashboard','Analytics','bar-chart')] %}
+  <div class="col-6 col-lg-3">
+    <a class="card lift text-center text-decoration-none text-dark p-4 h-100" href="{{ url_for(ep) }}">
+      <i class="bi bi-{{ icon }} stat-icon"></i><strong>{{ label }}</strong></a>
+  </div>
+  {% endfor %}
+</div>
+<div class="card p-3">
+  <h5>Recent orders</h5>
+  <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+    <thead><tr><th>#</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for r in recent %}
+      <tr><td>{{ r.id }}</td><td>{{ r.customer }}</td><td>{{ r['items'] }}</td>
+        <td>₹{{ '%.2f'|format(r.total) }}</td><td>{{ r.status }}</td></tr>
+      {% else %}<tr><td colspan="5" class="text-center">No orders yet.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</div>
+{% endblock %}

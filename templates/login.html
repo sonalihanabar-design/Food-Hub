@@ -1,0 +1,16 @@
+{% extends "index.html" %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<div class="row justify-content-center mt-5"><div class="col-md-5 col-lg-4">
+  <form method="post" class="card p-4">
+    <div class="text-center"><i class="bi bi-egg-fried stat-icon"></i><h3>Sign in</h3></div>
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <label class="form-label" for="username">Username</label>
+    <input class="form-control mb-3" id="username" name="username" required autofocus>
+    <label class="form-label" for="password">Password</label>
+    <input class="form-control mb-3" id="password" type="password" name="password" required>
+    <button class="btn btn-brand w-100">Login</button>
+    <small class="text-muted mt-3 text-center">Demo: admin / admin123 or user / user123</small>
+  </form>
+</div></div>
+{% endblock %}

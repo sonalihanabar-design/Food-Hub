@@ -1,0 +1,33 @@
+{% extends "index.html" %}
+{% block title %}Orders{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>Orders <span class="badge bg-secondary">{{ total }}</span></h2>
+  <a class="btn btn-brand" href="{{ url_for('order_form') }}">+ New Order</a>
+</div>
+<form class="card p-3 mb-3"><div class="row g-2 align-items-end">
+  <div class="col-md-3"><label class="form-label">Search</label><input class="form-control" name="q" value="{{ request.args.q }}" placeholder="ID, customer, item..."></div>
+  <div class="col-md-3"><label class="form-label">Status</label><select class="form-select" name="status"><option value="">All</option>
+    {% for s in STATUSES %}<option {{ 'selected' if request.args.status == s }}>{{ s }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><label class="form-label">From</label><input class="form-control" type="date" name="from" value="{{ request.args.get('from','') }}"></div>
+  <div class="col-md-2"><label class="form-label">To</label><input class="form-control" type="date" name="to" value="{{ request.args.to }}"></div>
+  <div class="col-md-2 d-flex gap-2"><button class="btn btn-brand flex-fill">Filter</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('orders') }}">Reset</a></div>
+</div></form>
+{% set colors = {'Pending':'warning','Preparing':'info','Out for Delivery':'primary','Delivered':'success','Cancelled':'danger'} %}
+<div class="card p-3"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+  <thead><tr><th>#</th><th>Date</th><th>Customer</th><th>Total</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr><td>{{ r.id }}</td><td>{{ r.created_at }}</td><td>{{ r.customer }}</td>
+      <td>₹{{ '%.2f'|format(r.total) }}</td>
+      <td><span class="badge text-bg-{{ colors[r.status] }}">{{ r.status }}</span></td>
+      <td class="text-end text-nowrap">
+        <button class="btn btn-sm btn-outline-primary" title="View" data-view='{{ {"Order": "#" ~ r.id, "Date": r.created_at, "Customer": r.customer, "Phone": r.phone, "Items": r["items"], "Total": "₹%.2f"|format(r.total), "Status": r.status}|tojson }}'><i class="bi bi-eye"></i></button>
+        <a class="btn btn-sm btn-outline-warning" title="Edit" href="{{ url_for('order_form', record_id=r.id) }}"><i class="bi bi-pencil"></i></a>
+        <button class="btn btn-sm btn-outline-danger" title="Delete" data-delete="{{ url_for('order_delete', record_id=r.id) }}" data-name="Order #{{ r.id }}"><i class="bi bi-trash"></i></button>
+      </td></tr>
+  {% else %}<tr><td colspan="6" class="text-center">No orders found.</td></tr>{% endfor %}
+  </tbody>
+</table></div></div>
+{% endblock %}

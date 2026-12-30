@@ -1,0 +1,35 @@
+{% extends "index.html" %}
+{% block title %}Food Items{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>Food Items <span class="badge bg-secondary">{{ total }}</span></h2>
+  {% if is_admin %}<a class="btn btn-brand" href="{{ url_for('food_form') }}">+ Add Food</a>{% endif %}
+</div>
+<form class="card p-3 mb-3"><div class="row g-2">
+  <div class="col-md-4"><input class="form-control" name="q" value="{{ request.args.q }}" placeholder="Search food..."></div>
+  <div class="col-md-3"><select class="form-select" name="category"><option value="">All categories</option>
+    {% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if request.args.category == c.id|string }}>{{ c.name }}</option>{% endfor %}
+  </select></div>
+  <div class="col-md-3"><select class="form-select" name="available"><option value="">Any availability</option>
+    <option value="1" {{ 'selected' if request.args.available == '1' }}>Available</option>
+    <option value="0" {{ 'selected' if request.args.available == '0' }}>Unavailable</option></select></div>
+  <div class="col-md-2 d-flex gap-2"><button class="btn btn-brand flex-fill">Filter</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('foods') }}">Reset</a></div>
+</div></form>
+<div class="card p-3"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+  <thead><tr><th>Name</th><th>Category</th><th>Price</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr><td>{{ r.name }}</td><td>{{ r.category }}</td><td>₹{{ '%.2f'|format(r.price) }}</td>
+      <td><span class="badge bg-{{ 'success' if r.available else 'secondary' }}">{{ 'Available' if r.available else 'Unavailable' }}</span></td>
+      <td class="text-end text-nowrap">
+        <button class="btn btn-sm btn-outline-primary" title="View" data-view='{{ {"Name": r.name, "Category": r.category, "Price": "₹%.2f"|format(r.price), "Available": "Yes" if r.available else "No", "Description": r.description}|tojson }}'><i class="bi bi-eye"></i></button>
+        {% if is_admin %}
+        <a class="btn btn-sm btn-outline-warning" title="Edit" href="{{ url_for('food_form', record_id=r.id) }}"><i class="bi bi-pencil"></i></a>
+        <button class="btn btn-sm btn-outline-danger" title="Delete" data-delete="{{ url_for('food_delete', record_id=r.id) }}" data-name="{{ r.name }}"><i class="bi bi-trash"></i></button>
+        {% endif %}
+      </td></tr>
+  {% else %}<tr><td colspan="5" class="text-center">No food items found.</td></tr>{% endfor %}
+  </tbody>
+</table></div></div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "index.html" %}
+{% block title %}Categories{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>Categories <span class="badge bg-secondary">{{ total }}</span></h2>
+  {% if is_admin %}<a class="btn btn-brand" href="{{ url_for('category_form') }}">+ Add Category</a>{% endif %}
+</div>
+<form class="card p-3 mb-3"><div class="row g-2">
+  <div class="col-md-6"><input class="form-control" name="q" value="{{ request.args.q }}" placeholder="Search categories..."></div>
+  <div class="col-md-4"><select class="form-select" name="usage"><option value="">All</option>
+    <option value="used" {{ 'selected' if request.args.usage == 'used' }}>With food items</option>
+    <option value="empty" {{ 'selected' if request.args.usage == 'empty' }}>Empty</option></select></div>
+  <div class="col-md-2 d-flex gap-2"><button class="btn btn-brand flex-fill">Filter</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('categories') }}">Reset</a></div>
+</div></form>
+<div class="card p-3"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+  <thead><tr><th>Name</th><th>Description</th><th>Items</th><th class="text-end">Actions</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr><td>{{ r.name }}</td><td>{{ r.description }}</td><td>{{ r.item_count }}</td>
+      <td class="text-end text-nowrap">
+        <button class="btn btn-sm btn-outline-primary" title="View" data-view='{{ {"Name": r.name, "Description": r.description, "Food items": r.item_count|string}|tojson }}'><i class="bi bi-eye"></i></button>
+        {% if is_admin %}
+        <a class="btn btn-sm btn-outline-warning" title="Edit" href="{{ url_for('category_form', record_id=r.id) }}"><i class="bi bi-pencil"></i></a>
+        <button class="btn btn-sm btn-outline-danger" title="Delete" data-delete="{{ url_for('category_delete', record_id=r.id) }}" data-name="{{ r.name }}"><i class="bi bi-trash"></i></button>
+        {% endif %}
+      </td></tr>
+  {% else %}<tr><td colspan="4" class="text-center">No categories found.</td></tr>{% endfor %}
+  </tbody>
+</table></div></div>
+{% endblock %}

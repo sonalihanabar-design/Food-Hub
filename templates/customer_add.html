@@ -1,0 +1,20 @@
+{% extends "index.html" %}
+{% block title %}{{ 'Edit' if record_id else 'Add' }} Customer{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-6">
+<form method="post" class="card p-4">
+  <h3>{{ 'Edit' if record_id else 'Add' }} Customer</h3>
+  <input type="hidden" name="csrf" value="{{ session.csrf }}">
+  <label class="form-label">Name</label>
+  <input class="form-control mb-3" name="name" value="{{ record.get('name','') }}" maxlength="80" required>
+  <label class="form-label">Phone</label>
+  <input class="form-control mb-3" name="phone" value="{{ record.get('phone','') }}" pattern="\+?[0-9]{10,13}" required>
+  <label class="form-label">Email</label>
+  <input class="form-control mb-3" type="email" name="email" value="{{ record.get('email','') }}">
+  <label class="form-label">Address</label>
+  <textarea class="form-control mb-3" name="address" maxlength="300" required>{{ record.get('address','') }}</textarea>
+  <div class="d-flex gap-2"><button class="btn btn-brand">Save</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('customers') }}">Cancel</a></div>
+</form>
+</div></div>
+{% endblock %}

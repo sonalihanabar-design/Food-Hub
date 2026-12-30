@@ -1,0 +1,50 @@
+{% extends "index.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h2 class="mb-3">Analytics Dashboard</h2>
+<div class="row g-3 mb-3">
+  {% for label, value, icon, money in [('Food Items', stats.foods, 'cup-hot', false),
+      ('Categories', stats.categories, 'tags', false), ('Customers', stats.customers, 'people', false),
+      ('Orders', stats.orders, 'receipt', false), ('Revenue', stats.revenue, 'cash-stack', true),
+      ('Avg. Order', stats.average, 'calculator', true)] %}
+  <div class="col-6 col-md-4 col-xl-2"><div class="card lift text-center p-3 h-100">
+    <i class="bi bi-{{ icon }} stat-icon"></i>
+    <h4 class="mb-0">{% if money %}₹{% endif %}<span data-count="{{ value }}">0</span></h4>
+    <small class="text-muted">{{ label }}</small>
+  </div></div>
+  {% endfor %}
+</div>
+<div class="row g-3">
+  {% for id, title, width in [('revenue','Revenue, last 7 days (₹)',8), ('status','Orders by status',4),
+      ('top','Top 5 selling items',8), ('category','Items per category',4)] %}
+  <div class="col-lg-{{ width }}"><div class="card p-3 h-100">
+    <h5>{{ title }}</h5>
+    <div style="position:relative;height:280px"><canvas id="{{ id }}"></canvas></div>
+  </div></div>
+  {% endfor %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const data = {{ charts|tojson }};
+const palette = ['#e8590c','#fab005','#2f9e44','#1c7ed6','#ae3ec9','#e03131'];
+function draw(id, type, label, extra = {}) {
+  const round = type === 'doughnut' || type === 'pie';
+  new Chart(document.getElementById(id), {
+    type,
+    data: {labels: data[id].labels, datasets: [{label, data: data[id].values,
+      backgroundColor: type === 'line' ? 'rgba(232,89,12,.15)' : palette,
+      borderColor: type === 'line' ? '#e8590c' : '#fff',
+      fill: type === 'line', tension: .35}]},
+    options: {responsive: true, maintainAspectRatio: false,
+      animation: {duration: 1400, easing: 'easeOutQuart'},
+      plugins: {legend: {display: round, position: 'bottom'}}, ...extra}
+  });
+}
+draw('revenue', 'line', 'Revenue');
+draw('status', 'doughnut', 'Orders');
+draw('top', 'bar', 'Quantity sold', {indexAxis: 'y'});
+draw('category', 'pie', 'Items');
+</script>
+{% endblock %}
